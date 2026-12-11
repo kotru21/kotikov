@@ -1,5 +1,6 @@
 :root {
   color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
   --background: #141818;
   --foreground: #f0f2ed;
   --muted: #aab4b0;
@@ -32,6 +33,12 @@ a {
 
 button:not(:disabled) {
   cursor: pointer;
+}
+
+@media (any-pointer: coarse) {
+  :where(a[href], button:enabled, summary):active {
+    opacity: 0.8;
+  }
 }
 
 :focus-visible {
