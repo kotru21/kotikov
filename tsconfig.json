@@ -18,7 +18,7 @@
     "erasableSyntaxOnly": true,
     "libReplacement": false,
     "noUncheckedSideEffectImports": true,
-    "types": ["bun"],
+    "types": ["node"],
     "plugins": [
       {
         "name": "next"
@@ -26,10 +26,7 @@
     ],
     "paths": {
       "@/*": ["./*"],
-      "@/styles/*": ["./src/shared/styles/*"],
       "@/widgets/*": ["./src/widgets/*"],
-      "@/features/*": ["./src/features/*"],
-      "@/entities/*": ["./src/entities/*"],
       "@/shared/*": ["./src/shared/*"]
     }
   },
@@ -37,16 +34,10 @@
     "next-env.d.ts",
     "**/*.d.ts",
     "**/*.ts",
+    "**/*.mts",
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    "app/data",
-    "app/types",
-    "app/hooks",
-    "vite.config.ts",
-    "vitest.config.ts"
-  ]
+  "exclude": [".worktrees", "node_modules"]
 }

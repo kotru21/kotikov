@@ -7,7 +7,6 @@
   "trailingComma": "es5",
   "arrowParens": "always",
   "endOfLine": "lf",
-  "plugins": ["prettier-plugin-tailwindcss"],
   "overrides": [
     {
       "files": ["*.json", "*.jsonc"],

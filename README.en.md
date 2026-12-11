@@ -1,16 +1,14 @@
 # <a href="https://ktkv.me"><img src="./public/logo_mobile.svg" alt="Kotikov logo" width="36" height="36" style="vertical-align:middle;margin-right:8px" /></a> Kotikov
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.3.8-eafff8?logo=next.js&logoColor=eafff8)](https://nextjs.org/) [![Bun](https://img.shields.io/badge/Bun-1.4.2-eafff8?logo=bun&logoColor=eafff8)](https://bun.sh/) [![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-eafff8?logo=typescript&logoColor=eafff8)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-eafff8?logo=tailwindcss&&logoColor=eafff8)](https://tailwindcss.com/) [![Vercel](https://img.shields.io/badge/Vercel-Deploy-eafff8?logo=vercel&logoColor=eafff8)](https://vercel.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5.1-eafff8?logo=next.js&logoColor=eafff8)](https://nextjs.org/) [![Bun](https://img.shields.io/badge/Bun-1.4.5-eafff8?logo=bun&logoColor=eafff8)](https://bun.sh/) [![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-eafff8?logo=typescript&logoColor=eafff8)](https://www.typescriptlang.org/) [![Vercel](https://img.shields.io/badge/Vercel-Deploy-eafff8?logo=vercel&logoColor=eafff8)](https://vercel.com/)
 
-Kotikov portfolio — a modern frontend developer site built with Next.js, TypeScript and Tailwind.
+A personal dashboard for Arsenij Kotikov, a SOC analyst at hoster.by. The desktop view brings together two projects, professional experience, education and contact details on one screen.
 
 ---
 
 ## Demo
 
-| Light mode                                                     | Dark mode                                                    |
-| -------------------------------------------------------------- | ------------------------------------------------------------ |
-| ![Kotikov — Screenshot (Light)](./public/screenshot-light.png) | ![Kotikov — Screenshot (Dark)](./public/screenshot-dark.png) |
+![Personal dashboard](./e2e/visual/critical-states.spec.ts-snapshots/dashboard-1440-chromium-desktop-linux.png)
 
 ---
 
@@ -44,28 +42,20 @@ bun install
 
 ---
 
-## Showcase
+## Dashboard structure
 
-| File                                                                                        | Description                                                |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `app/page.tsx`                                                                              | Main page — Puzzle, About, Projects, Skills, Experience, Contacts. |
-| `src/widgets/puzzle/PuzzleHome.tsx`                                                         | First-screen puzzle (`#header`) and section cells.         |
-| `src/widgets/shell/SiteFrame.tsx`                                                           | Shell: puzzle plus chrome after scroll.                    |
-| `src/features/nyancat/*`                                                                    | Nyancat — animation and explosion effects.                 |
-| `src/widgets/skills/SkillsWidget.tsx`                                                       | Responsive skills block (desktop + mobile scroll).         |
-| `src/widgets/timeline/TimelineWidget.tsx`                                                   | Timeline of experience and projects.                       |
-| `src/widgets/contacts/ContactsWidget.tsx`                                                   | Contacts with paw animation.                               |
-| `package.json`                                                                              | Scripts and Bun.                                           |
-| `vercel.json`, `next.config.ts`, `tailwind.config.ts`, `eslint.config.mjs`, `tsconfig.json` | Configs: deployment, images, theme, ESLint and TypeScript. |
+- `app/page.tsx` composes the homepage.
+- `src/widgets/dashboard/` contains the responsive layout, project links and email copy action.
+- `src/shared/config/content/` holds the profile, projects and contact details.
 
 ---
 
 ## Tech Stack
 
-- Next.js 16.3, React 19.3, TypeScript 7.0, Tailwind CSS 4.3
-- Bun (`bun@1.4.2`)
+- Next.js 16.5, React 19.3, TypeScript 7.0, CSS Modules
+- Bun (`bun@1.4.5`)
 - Vercel (Analytics, Speed Insights)
-- ESLint (strict TypeScript / FSD rules)
+- Oxlint (TypeScript and React checks)
 
 ---
 
@@ -78,7 +68,7 @@ Build command: `bun run build`.
 
 ## Contributing
 
-- Run `bun run lint` before PRs (`eslint.config.mjs`).
+- Run `bun run lint` before PRs (`.oxlintrc.json`).
 - PRs: fork → branch → PR.
 
 ---

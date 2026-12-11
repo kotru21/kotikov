@@ -1,74 +1,41 @@
 import type { JSX } from "react";
 
-/* eslint-disable react/no-danger -- Script tags intentionally use dangerouslySetInnerHTML for JSON-LD */
-import { personData } from "@/shared/config/content";
+import { personData } from "@/shared/config/content/person";
+
+const personId = `${personData.url}/#person`;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: personData.nameRu,
+      alternateName: [personData.nickname, personData.name],
+      jobTitle: personData.jobTitle,
+      worksFor: { "@type": "Organization", name: personData.employer },
+      description: personData.description,
+      url: personData.url,
+      image: `${personData.url}/og_image.png`,
+      sameAs: personData.sameAs,
+      email: personData.email,
+      knowsAbout: personData.skills,
+    },
+    {
+      "@type": "WebSite",
+      name: personData.nameRu,
+      url: personData.url,
+      author: { "@id": personId },
+      inLanguage: "ru",
+    },
+  ],
+};
 
 export default function StructuredData(): JSX.Element {
-  const personStructuredData = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: personData.name,
-    alternateName: [personData.nickname, personData.nameRu],
-    jobTitle: personData.jobTitle,
-    description: personData.description,
-    url: personData.url,
-    image: "https://ktkv.me/og_image.png",
-    sameAs: personData.sameAs,
-    contactPoint: {
-      "@type": "ContactPoint",
-      email: personData.email,
-      contactType: "professional",
-    },
-    knowsAbout: personData.skills,
-  } as const;
-
-  const websiteStructuredData = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "Kotikov Portfolio",
-    url: "https://ktkv.me",
-    description: personData.description,
-    author: {
-      "@type": "Person",
-      name: personData.name,
-    },
-    inLanguage: "ru-RU",
-  } as const;
-
-  const organizationStructuredData = {
-    "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: `${personData.nickname} — ${personData.jobTitle}`,
-    url: "https://ktkv.me",
-    description: personData.description,
-    founder: {
-      "@type": "Person",
-      name: personData.name,
-    },
-    serviceType: ["Information Security", "Application Security"],
-    areaServed: "Worldwide",
-  } as const;
-
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(personStructuredData).replace(/</g, "\\u003c"),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(websiteStructuredData).replace(/</g, "\\u003c"),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(organizationStructuredData).replace(/</g, "\\u003c"),
-        }}
-      />
-    </>
+    <script
+      type="application/ld+json"
+      // oxlint-disable-next-line react/no-danger -- JSON must be serialized inside the script element.
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+    />
   );
 }

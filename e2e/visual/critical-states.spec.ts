@@ -1,93 +1,25 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { prepareStableVisual } from "../helpers/prepareStableVisual";
+test.use({ reducedMotion: "reduce" });
 
-async function stabilizeAfterNavigate(page: Page): Promise<void> {
-  await page.evaluate(() => document.fonts.ready);
-  await page.addStyleTag({
-    content: `
-      *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
-        caret-color: transparent !important;
-      }
-      canvas { visibility: hidden !important; }
-      nextjs-portal { display: none !important; }
-    `,
-  });
-}
-
-const heroWidths = [375, 1440] as const;
-const timelineWidths = [375, 1024] as const;
-
-for (const theme of ["light", "dark"] as const) {
-  for (const width of heroWidths) {
-    const widthLabel = String(width);
-    test(`puzzle ${theme} ${widthLabel}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: width === 375 ? 812 : 900 });
-      await prepareStableVisual(page, theme);
-      await expect(page.locator("#header")).toHaveScreenshot(`puzzle-${theme}-${widthLabel}.png`);
-    });
-  }
-}
-
-for (const width of heroWidths) {
-  const widthLabel = String(width);
-  test(`projects light ${widthLabel}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: width === 375 ? 812 : 900 });
-    await prepareStableVisual(page, "light");
-    await page.locator("#projects").scrollIntoViewIfNeeded();
-    await expect(page.locator("#projects")).toHaveScreenshot(`projects-light-${widthLabel}.png`);
-  });
-}
-
-test("about dark 1440", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await prepareStableVisual(page, "dark");
-  await page.locator("#about").scrollIntoViewIfNeeded();
-  await expect(page.locator("#about")).toHaveScreenshot("about-dark-1440.png");
-});
-
-test("skills reduced-motion 1440", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await prepareStableVisual(page, "light");
-  await page.locator("#skills").scrollIntoViewIfNeeded();
-  await expect(page.locator("#skills")).toHaveScreenshot("skills-reduced-motion-1440.png");
-});
-
-for (const width of timelineWidths) {
-  const widthLabel = String(width);
-  test(`timeline ${widthLabel}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: width === 375 ? 812 : 900 });
-    await prepareStableVisual(page, "light");
-    await page.locator("#experience").scrollIntoViewIfNeeded();
-    await expect(page.locator("#experience")).toHaveScreenshot(`timeline-light-${widthLabel}.png`);
-  });
-}
-
-for (const width of heroWidths) {
-  const widthLabel = String(width);
-  test(`contacts ${widthLabel}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: width === 375 ? 812 : 900 });
-    await prepareStableVisual(page, "light");
-    await page.locator("#contacts").scrollIntoViewIfNeeded();
-    await expect(page.locator("#contacts")).toHaveScreenshot(`contacts-light-${widthLabel}.png`);
-  });
-}
-
-for (const width of heroWidths) {
-  const widthLabel = String(width);
-  test(`404 ${widthLabel}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: width === 375 ? 812 : 900 });
-    await page.addInitScript(() => {
-      localStorage.setItem("theme", "light");
-    });
-    await page.emulateMedia({ reducedMotion: "reduce" });
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 720],
+  [375, 812],
+] as const) {
+  test(`dashboard at ${String(width)} × ${String(height)}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
     await page.route("**/_vercel/**", (route) => route.abort());
-    await page.goto("/no-such-route-wave-three");
-    await stabilizeAfterNavigate(page);
-    const recovery = page.getByRole("heading", { name: "Страница не найдена" }).locator("..");
-    await expect(recovery).toBeVisible();
-    await expect(recovery).toHaveScreenshot(`not-found-light-${widthLabel}.png`);
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: /скопировать/i })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot(`dashboard-${String(width)}.png`, { fullPage: true });
   });
 }
+
+test("graphite 404", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/no-such-route");
+  await expect(page.getByRole("heading", { name: "Страница не найдена" })).toBeVisible();
+  await expect(page).toHaveScreenshot("not-found-375.png");
+});

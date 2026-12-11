@@ -1,8 +1,8 @@
 # <a href="https://ktkv.me"><img src="./public/logo_mobile.svg" alt="Kotikov logo" width="36" height="36" style="vertical-align:middle;margin-right:8px" /></a> Kotikov
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.3.8-eafff8?logo=next.js&logoColor=eafff8)](https://nextjs.org/) [![Bun](https://img.shields.io/badge/Bun-1.4.2-eafff8?logo=bun&logoColor=eafff8)](https://bun.sh/) [![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-eafff8?logo=typescript&logoColor=eafff8)](https://www.typescriptlang.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-eafff8?logo=tailwindcss&&logoColor=eafff8)](https://tailwindcss.com/) [![Vercel](https://img.shields.io/badge/Vercel-Deploy-eafff8?logo=vercel&logoColor=eafff8)](https://vercel.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5.1-eafff8?logo=next.js&logoColor=eafff8)](https://nextjs.org/) [![Bun](https://img.shields.io/badge/Bun-1.4.5-eafff8?logo=bun&logoColor=eafff8)](https://bun.sh/) [![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-eafff8?logo=typescript&logoColor=eafff8)](https://www.typescriptlang.org/) [![Vercel](https://img.shields.io/badge/Vercel-Deploy-eafff8?logo=vercel&logoColor=eafff8)](https://vercel.com/)
 
-Портфолио Kotikov — современный сайт фронтенд‑разработчика, созданный на Next.js, TypeScript и Tailwind.
+Личный дашборд Арсения Котикова, SOC-аналитика в hoster.by. На одном экране собраны два проекта, опыт, образование и контакты.
 
 ---
 
@@ -42,29 +42,20 @@ bun install
 
 ---
 
-## Витрина
+## Структура дашборда
 
-| Файл                                                                                        | Описание                                                                  |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `app/page.tsx`                                                                              | Главная страница — Puzzle, About, Projects, Skills, Experience, Contacts. |
-| `src/widgets/puzzle/PuzzleHome.tsx`                                                         | Первая сетка-пазл (`#header`) и ячейки-якоря.                             |
-| `src/widgets/shell/SiteFrame.tsx`                                                           | Оболочка: пазл + chrome после скролла.                                    |
-| `src/widgets/projects/ProjectsWidget.tsx`                                                   | Секция проектов.                                                          |
-| `src/features/nyancat/*`                                                                    | Nyancat — анимация и эффект explosion.                                    |
-| `src/widgets/skills/SkillsWidget.tsx`                                                       | Адаптивный блок навыков (desktop + mobile scroll).                        |
-| `src/widgets/timeline/TimelineWidget.tsx`                                                   | Хронология опыта и проектов.                                              |
-| `src/widgets/contacts/ContactsWidget.tsx`                                                   | Контакты с paw-анимацией.                                                 |
-| `package.json`                                                                              | Скрипты и Bun.                                                            |
-| `vercel.json`, `next.config.ts`, `tailwind.config.ts`, `eslint.config.mjs`, `tsconfig.json` | Конфиги: деплой, изображения, тема, ESLint и TypeScript.                  |
+- `app/page.tsx` собирает главную страницу.
+- `src/widgets/dashboard/` содержит адаптивную сетку, ссылки на проекты и кнопку копирования почты.
+- `src/shared/config/content/` хранит тексты профиля, проекты и контакты.
 
 ---
 
 ## Технологии
 
-- Next.js 16.3, React 19.3, TypeScript 7.0, Tailwind CSS 4.3
-- Bun (`bun@1.4.2`)
+- Next.js 16.5, React 19.3, TypeScript 7.0, CSS Modules
+- Bun (`bun@1.4.5`)
 - Vercel (Analytics, Speed Insights)
-- ESLint (строгая конфигурация TypeScript / FSD)
+- Oxlint (проверки TypeScript и React)
 
 ---
 
@@ -77,7 +68,7 @@ bun install
 
 ## Участие
 
-- Используйте `bun run lint` перед созданием PR (см. `eslint.config.mjs`).
+- Используйте `bun run lint` перед созданием PR (см. `.oxlintrc.json`).
 - PRs: fork → branch → PR.
 
 ---

@@ -6,10 +6,7 @@ interface GoogleAnalyticsProps {
 }
 
 /** Optional GA via NEXT_PUBLIC_GA_ID (validated before render). */
-export function GoogleAnalytics({
-  measurementId,
-  nonce,
-}: GoogleAnalyticsProps): React.JSX.Element {
+export function GoogleAnalytics({ measurementId, nonce }: GoogleAnalyticsProps): React.JSX.Element {
   return (
     <>
       <Script

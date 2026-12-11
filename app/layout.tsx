@@ -5,12 +5,8 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Manrope } from "next/font/google";
 import { headers } from "next/headers";
-import Script from "next/script";
 
-import { ScrollRestoration } from "@/features/scrolling/client";
-import { THEME_CRITICAL_CSS, THEME_INIT_SCRIPT, THEME_SURFACE } from "@/features/theme";
-import { ThemeColorMeta, ThemeProvider } from "@/features/theme/client";
-import { personData } from "@/shared/config/content";
+import { personData } from "@/shared/config/content/person";
 
 import { GoogleAnalytics } from "./components/GoogleAnalytics";
 import { resolveGaMeasurementId } from "./gaMeasurementId";
@@ -28,16 +24,13 @@ const geistMono = Geist_Mono({
 
 const gaId = resolveGaMeasurementId(process.env.NEXT_PUBLIC_GA_ID);
 
-const siteTitle = `${personData.nameRu} (${personData.nickname}) — SOC / AppSec | Портфолио`;
-const siteDescription = `${personData.description}. БГУИР, hoster.by, SAST и безопасная разработка.`;
+const siteTitle = `${personData.nameRu} — ${personData.roleLine}`;
+const siteDescription = `${personData.roleLine}. ${personData.description}`;
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
+  colorScheme: "dark",
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: THEME_SURFACE.light.background },
-    { media: "(prefers-color-scheme: dark)", color: THEME_SURFACE.dark.background },
-  ],
+  themeColor: "#141818",
 };
 
 export const metadata: Metadata = {
@@ -81,8 +74,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "ru_RU",
-    url: "https://ktkv.me",
-    siteName: `${personData.nickname} Portfolio`,
+    url: personData.url,
+    siteName: personData.nameRu,
     title: siteTitle,
     description: siteDescription,
     images: [
@@ -90,7 +83,7 @@ export const metadata: Metadata = {
         url: "/og_image.png",
         width: 1200,
         height: 630,
-        alt: `${personData.nameRu} — SOC / AppSec`,
+        alt: siteTitle,
         type: "image/png",
       },
     ],
@@ -100,14 +93,12 @@ export const metadata: Metadata = {
     title: siteTitle,
     description: siteDescription,
     images: ["/og_image.png"],
-    creator: "@kotikov_dev",
-    site: "@kotikov_dev",
   },
   alternates: {
-    canonical: "https://ktkv.me",
+    canonical: personData.url,
   },
   category: "portfolio",
-  metadataBase: new URL("https://ktkv.me"),
+  metadataBase: new URL(personData.url),
   icons: {
     icon: [
       {
@@ -132,26 +123,9 @@ export default async function RootLayout({
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="ru" suppressHydrationWarning>
-      <head>
-        {/* eslint-disable-next-line react/no-danger -- trusted static theme CSS for FOUC prevention */}
-        <style nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_CRITICAL_CSS }} />
-        {/* eslint-disable-next-line react/no-danger -- trusted blocking theme init before hydration */}
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
-      <body className={`${manrope.variable} ${geistMono.variable} antialiased`}>
-        {/*
-          Theme init runs via blocking inline script in <head>.
-          Scroll reset must stay in sync with shouldResetScrollOnLoad() in scrollUtils.ts.
-        */}
-        <Script id="scroll-init" strategy="beforeInteractive" nonce={nonce}>
-          {`(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';var h=location.hash;if(h.length<=1)window.scrollTo(0,0);}catch(e){}})();`}
-        </Script>
-        <ThemeProvider>
-          <ThemeColorMeta />
-          <ScrollRestoration />
-          {children}
-        </ThemeProvider>
+    <html lang="ru" style={{ colorScheme: "dark", backgroundColor: "#141818" }}>
+      <body className={`${manrope.variable} ${geistMono.variable}`}>
+        {children}
         {gaId !== null ? <GoogleAnalytics measurementId={gaId} nonce={nonce} /> : null}
         <Analytics />
         <SpeedInsights />

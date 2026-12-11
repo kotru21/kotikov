@@ -1,25 +1,42 @@
-import { readFile } from "node:fs/promises";
-
 import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import StructuredData from "@/app/components/StructuredData";
+import { personData } from "@/shared/config/content/person";
 
 describe("StructuredData", () => {
-  it("renders three JSON-LD script tags", () => {
+  it("identifies the website author and their current role from the dashboard content", () => {
     const { container } = render(<StructuredData />);
-    expect(container.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(3);
+    const data = container.querySelector('script[type="application/ld+json"]')?.textContent;
+    expect(data).toBeTruthy();
+    const personId = `${personData.url}/#person`;
+    expect(JSON.parse(data ?? "") as unknown).toMatchObject({
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": personId,
+          name: personData.nameRu,
+          jobTitle: "SOC-аналитик",
+          worksFor: { name: "hoster.by" },
+          description: personData.description,
+        },
+        { "@type": "WebSite", author: { "@id": personId }, url: personData.url },
+      ],
+    });
   });
 
-  it("escapes < as a six-char \\\\u003c sequence, not a no-op < character", () => {
-    const escaped = JSON.stringify({ x: "</script>" }).replace(/</g, "\\u003c");
-    expect(escaped).toBe('{"x":"\\u003c/script>"}');
-    expect(escaped.includes("<")).toBe(false);
-  });
-
-  it("applies the literal \\\\u003c replacement in source", async () => {
-    const source = await readFile("app/components/StructuredData.tsx", "utf8");
-    expect(source).toMatch(/\.replace\(\/<\/g,\s*"\\\\u003c"\)/);
-    expect(source).not.toMatch(/\.replace\(\/<\/g,\s*"\\u003c"\)/);
+  it("encodes a closing script tag within profile text as JSON", async () => {
+    vi.resetModules();
+    vi.doMock("@/shared/config/content/person", () => ({
+      personData: { ...personData, description: "a</script>b" },
+    }));
+    try {
+      const { default: ProfileData } = await import("@/app/components/StructuredData");
+      const { container } = render(<ProfileData />);
+      expect(container.querySelector("script")?.textContent).toContain("a\\u003c/script>b");
+    } finally {
+      vi.doUnmock("@/shared/config/content/person");
+      vi.resetModules();
+    }
   });
 });

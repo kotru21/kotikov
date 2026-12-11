@@ -1,1 +1,0 @@
-export { FooterWidget } from "./FooterWidget";

@@ -1,0 +1,81 @@
+.screen {
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  padding: 3rem max(1.5rem, calc((100vw - 64rem) / 2));
+  background: var(--background, #141818);
+  color: var(--foreground, #f0f2ed);
+  font-family: var(--font-manrope, system-ui), sans-serif;
+}
+
+.content {
+  max-width: 40rem;
+}
+
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--rule, #36403d);
+  font-family: var(--font-geist-mono, monospace), monospace;
+  font-size: 1rem;
+  color: var(--muted, #aab4b0);
+}
+
+.logo {
+  width: 1.6rem;
+  height: 1.6rem;
+  color: var(--accent, #9bdbc4);
+}
+
+.content h1 {
+  margin: 2rem 0 0.75rem;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.content p {
+  margin: 0;
+  color: var(--muted, #aab4b0);
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.actions a,
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent, #9bdbc4);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+
+.actions :focus-visible {
+  outline: 2px solid var(--accent, #9bdbc4);
+  outline-offset: 4px;
+}
+
+.actions details {
+  width: 100%;
+}
+
+.actions pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

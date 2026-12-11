@@ -18,7 +18,14 @@ export function KMark({ className = "", style }: KMarkProps): React.JSX.Element 
       aria-hidden="true"
     >
       <rect width="40" height="120" fill="currentColor" />
-      <rect width="40" height="120" x="120" y="80" fill="currentColor" transform="rotate(90 120 80)" />
+      <rect
+        width="40"
+        height="120"
+        x="120"
+        y="80"
+        fill="currentColor"
+        transform="rotate(90 120 80)"
+      />
       <rect width="80" height="80" x="80" y="40" fill="currentColor" transform="rotate(90 80 40)" />
       <rect width="40" height="40" x="120" fill="currentColor" transform="rotate(90 120 0)" />
     </svg>

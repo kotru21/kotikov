@@ -1,12 +1,3 @@
-export * from "./about";
-export * from "./chrome";
-export * from "./contact";
-export * from "./footer";
-export * from "./footerSocial";
-export * from "./header";
-export * from "./navigation";
-export * from "./person";
-export * from "./projects";
-export * from "./skill";
-export * from "./social";
-export * from "./timeline";
+export { personData } from "./person";
+export { projectsData } from "./projects";
+export { social } from "./social";

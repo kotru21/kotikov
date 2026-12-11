@@ -1,71 +1,58 @@
 import { expect, test } from "@playwright/test";
 
-import { scrollSectionToTop } from "./helpers/scrollSectionToTop";
+const profileFragments = [
+  "header",
+  "about",
+  "skills",
+  "experience",
+  "projects",
+  "ctf",
+  "contacts",
+] as const;
 
-test.describe("desktop navigation", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
-
-  test("shows chrome contacts link after scroll", async ({ page }) => {
-    await page.goto("/");
-    await scrollSectionToTop(page, "projects");
-
-    const contacts = page
-      .getByRole("navigation", { name: "Основная навигация" })
-      .getByRole("link", { name: "Контакты" });
-    await expect(contacts).toBeVisible();
-    await expect(contacts).toHaveAttribute("href", "#contacts");
-  });
-
-  test("keeps puzzle cells clickable after a short scroll", async ({ page }) => {
-    await page.goto("/");
-    await page.evaluate(() => {
-      const scrolling = document.scrollingElement ?? document.documentElement;
-      scrolling.scrollTop = Math.round(window.innerHeight * 0.2);
-    });
-
-    const puzzleAbout = page.locator("#header").getByRole("link", { name: "Обо мне" });
-    await expect(puzzleAbout).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Основная навигация" })).toHaveCount(0);
-    await puzzleAbout.click();
-    await expect(page.locator("#about")).toBeInViewport();
-  });
+test("opens direct links to each dashboard section on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const id of profileFragments) {
+    await page.goto(`/#${id}`);
+    const target = page.locator(`#${id}`);
+    await expect(target).toHaveCount(1);
+    await expect(target).toBeInViewport();
+  }
 });
 
-test.describe("mobile navigation", () => {
-  test.use({ viewport: { width: 375, height: 812 } });
+test("keyboard users can skip to the content and reach the contact and project links", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skip = page.locator('a[href="#main-content"]');
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
 
-  test("exposes bottom-bar contacts without a hamburger menu", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByRole("button", { name: "Открыть меню" })).toHaveCount(0);
+  const expectedOrder = [
+    page.getByRole("link", { name: /Написать в LinkedIn/i }),
+    page.getByRole("link", { name: /inbox@ktkv\.me/i }),
+    page.getByRole("button", { name: /скопировать/i }),
+    page.getByRole("link", { name: /Все проекты на GitHub/i }),
+    page.getByRole("link", { name: /evtxview/i }),
+    page.getByRole("link", { name: /CodeAnalyzer/i }),
+    page.getByRole("link", { name: /Сертификаты в LinkedIn/i }),
+    page.locator('a[href*="habr.com"]'),
+  ];
+  for (const item of expectedOrder) {
+    await page.keyboard.press("Tab");
+    await expect(item).toBeFocused();
+    await expect(item).toBeInViewport();
+    await expect(item).not.toHaveCSS("outline-style", "none");
+  }
+});
 
-    await scrollSectionToTop(page, "about");
-
-    const contacts = page
-      .getByRole("navigation", { name: "Основная навигация" })
-      .getByRole("link", { name: "Контакты" });
-    await expect(contacts).toBeVisible();
-    await expect(contacts).toHaveAttribute("href", "#contacts");
-  });
-
-  test("hash navigation keeps the heading below the title bar", async ({ page }) => {
-    await page.goto("/");
-    await page.locator("#header").getByRole("link", { name: "Проекты" }).click();
-    await expect(page).toHaveURL(/#projects$/);
-    await expect(page.locator("#projects-heading")).toBeInViewport();
-
-    await expect
-      .poll(async () => {
-        return page.evaluate(() => {
-          const heading = document.getElementById("projects-heading");
-          const titleBar = document.querySelector("[data-chrome='title']");
-          if (heading === null || !(titleBar instanceof HTMLElement)) {
-            return null;
-          }
-          const titleBottom = titleBar.getBoundingClientRect().bottom;
-          if (titleBottom < 8) return null;
-          return heading.getBoundingClientRect().top - titleBottom;
-        });
-      })
-      .toBeGreaterThanOrEqual(-2);
-  });
+test("the graphite profile keeps its colors when the browser prefers a light theme", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await expect(page.getByRole("button", { name: /тему/ })).toHaveCount(0);
 });
