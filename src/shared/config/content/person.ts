@@ -30,7 +30,8 @@ export const personData = {
       logo: "/companies/hoster-by.png",
       role: jobTitle,
       period: "2026 — сейчас",
-      description: "Разбираю алерты, журналы и сетевой трафик при расследовании инцидентов.",
+      description:
+        "Разбираю алерты, журналы и сетевой трафик при расследовании инцидентов. Участвую в инициативах по безопасной разработке.",
     },
     {
       company: "Innowise",
