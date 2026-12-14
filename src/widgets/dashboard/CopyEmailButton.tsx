@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckIcon, DocumentDuplicateIcon } from "@heroicons/react/24/outline";
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import styles from "./Dashboard.module.css";
 
@@ -9,18 +9,37 @@ import styles from "./Dashboard.module.css";
 const subscribe = (): (() => void) => () => undefined;
 const clientSnapshot = (): boolean => true;
 const serverSnapshot = (): boolean => false;
+const copiedMessage = "Email скопирован";
 
 export function CopyEmailButton({ email }: { email: string }): React.JSX.Element | null {
   const interactive = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   const [message, setMessage] = useState("");
+  const attempt = useRef(0);
+  const timer = useRef<number | undefined>(undefined);
+
+  const cancelFeedback = useCallback(() => {
+    attempt.current += 1;
+    window.clearTimeout(timer.current);
+  }, []);
+
+  useEffect(() => cancelFeedback, [cancelFeedback]);
   if (!interactive) return null;
 
+  function resetFeedback(): void {
+    cancelFeedback();
+    setMessage("");
+  }
+
   async function copyEmail(): Promise<void> {
+    resetFeedback();
+    const current = attempt.current;
     try {
       await navigator.clipboard.writeText(email);
-      setMessage("Email скопирован");
+      if (current !== attempt.current) return;
+      setMessage(copiedMessage);
+      timer.current = window.setTimeout(() => setMessage(""), 3000);
     } catch {
-      setMessage("Скопируйте адрес вручную");
+      if (current === attempt.current) setMessage("Скопируйте адрес вручную");
     }
   }
 
@@ -33,9 +52,9 @@ export function CopyEmailButton({ email }: { email: string }): React.JSX.Element
         aria-label="Скопировать email"
         title="Скопировать email"
         onClick={() => void copyEmail()}
-        onBlur={() => setMessage("")}
+        onBlur={resetFeedback}
       >
-        {message === "Email скопирован" ? (
+        {message === copiedMessage ? (
           <CheckIcon aria-hidden="true" />
         ) : (
           <DocumentDuplicateIcon aria-hidden="true" />

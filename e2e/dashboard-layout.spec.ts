@@ -25,7 +25,7 @@ for (const [width, height] of [
       page.getByRole("heading", { level: 1 }),
       page.locator("#experience").getByText("SOC-аналитик", { exact: true }),
       page.locator("#skills"),
-      page.getByRole("link", { name: /Написать в LinkedIn/i }),
+      page.getByRole("link", { name: /Профиль в LinkedIn/i }),
       page.getByRole("link", { name: /inbox@ktkv\.me/i }),
       page.getByRole("button", { name: /скопировать/i }),
       page.getByRole("link", { name: /evtxview/i }),
@@ -66,7 +66,7 @@ for (const { width, textScale } of [
       page.locator("#experience"),
       page.locator("#projects"),
       page.getByRole("region", { name: "CTF" }),
-      page.getByText(/Информационная безопасность, выпуск 2028/),
+      page.getByText("Информационная безопасность, выпуск 2028"),
       page.getByRole("navigation", { name: "Профили" }),
     ];
     const boxes = await Promise.all(readingOrder.map((item) => item.boundingBox()));

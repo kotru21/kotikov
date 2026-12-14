@@ -1,11 +1,14 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
 const profileLinks = [
-  [/Написать в LinkedIn/i, "https://www.linkedin.com/in/arseni-batura/"],
+  [/Профиль в LinkedIn/i, "https://www.linkedin.com/in/arseni-batura/"],
   [/Сертификаты в LinkedIn/i, "https://www.linkedin.com/in/arseni-batura/details/certifications/"],
   [/inbox@ktkv\.me/i, "mailto:inbox@ktkv.me"],
-  [/evtxview/i, "https://github.com/kotru21/evtx-viewer"],
-  [/CodeAnalyzer/i, "https://github.com/kotru21/CodeAnalyzerPython"],
+  [/evtxview\s+Находит пропуски в журналах Windows/i, "https://github.com/kotru21/evtx-viewer"],
+  [
+    /CodeAnalyzer\s+Ищет уязвимости в JS\/TS · отчёт SARIF/i,
+    "https://github.com/kotru21/CodeAnalyzerPython",
+  ],
   [/Все проекты на GitHub/i, "https://github.com/kotru21?tab=repositories"],
   [/Habr/i, "https://habr.com/ru/users/kotru21/articles/"],
 ] as const;
@@ -31,12 +34,22 @@ test.describe("server-rendered profile", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Арсений\s*Котиков/);
     const intro = page.locator("#about");
-    await expect(intro).not.toContainText("SOC-аналитик в hoster.by");
+    await expect(intro.locator("#skills")).toHaveText(
+      "SOC-аналитик. Расследую инциденты и пишу инструменты для анализа журналов Windows и проверки кода."
+    );
+    await expect(intro).not.toContainText("hoster.by");
     await expect(intro).not.toContainText(/CTF/i);
     const ctf = page.getByRole("region", { name: "CTF" });
-    await expect(ctf).toContainText("KubCTF Autumn 2026");
-    await expect(ctf).toContainText("Kaspersky CTF 2026");
-    await expect(ctf).toContainText("CubeCTF 2026");
+    await expect(ctf).toContainText("BESchildren");
+    await expect(ctf.getByRole("listitem")).toHaveText(
+      [
+        /Кубок CTF России 2026\s*Топ-10 отбора · смешанный зачёт/,
+        /KubCTF Autumn 2026\s*2-е в студенческой лиге/,
+        /CubeCTF 2026\s*14-е из 73 команд/,
+        /Kaspersky CTF 2026\s*21-е из 247 в России и СНГ/,
+      ],
+      { useInnerText: true }
+    );
     const experience = page.getByRole("region", { name: "Опыт работы" });
     await expect(experience).toHaveAttribute("id", "experience");
     await expect(experience.getByRole("listitem")).toHaveText([
@@ -54,7 +67,39 @@ test.describe("server-rendered profile", () => {
     );
     await expect(page.getByRole("button", { name: /скопировать/i })).toHaveCount(0);
   });
+
+  test("opens projects from the first mobile screen without JavaScript", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    const jump = page.locator("#contacts").getByRole("link", { name: "Проекты", exact: true });
+    await expect(jump).toBeInViewport({ ratio: 1 });
+    await expect(jump).toHaveAttribute("href", "#projects");
+    if (isMobile) await jump.tap();
+    else await jump.click();
+    await expect(page).toHaveURL(/#projects$/);
+    await expect(page.locator("#projects")).toBeInViewport({ ratio: 1 });
+  });
 });
+
+async function expectUnobstructedFeedback(status: Locator): Promise<void> {
+  await expect(status).toBeInViewport({ ratio: 1 });
+  const gaps = await status.evaluate((message) => {
+    const email = document.querySelector('#contacts a[href^="mailto:"]');
+    const button = document.querySelector("#contacts button");
+    if (!email || !button) throw new Error("Missing email controls");
+    const copy = button.getBoundingClientRect();
+    const feedback = message.getBoundingClientRect();
+    return {
+      beforeButton: copy.left - email.getBoundingClientRect().right,
+      afterButton: Math.max(feedback.top - copy.bottom, feedback.left - copy.right),
+    };
+  });
+  expect(gaps.beforeButton).toBeGreaterThanOrEqual(8);
+  expect(gaps.afterButton).toBeGreaterThanOrEqual(8);
+}
 
 test("copies the visible address and announces the result without moving the projects", async ({
   page,
@@ -69,14 +114,17 @@ test("copies the visible address and announces the result without moving the pro
   const project = page.getByRole("link", { name: /evtxview/i });
   const before = await project.boundingBox();
   await copy.click();
-  await expect(page.getByRole("status")).toContainText(/скопирован/i);
+  const status = page.getByRole("status");
+  await expect(status).toContainText(/скопирован/i);
+  await expectUnobstructedFeedback(status);
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toBe("inbox@ktkv.me");
   expect(await project.boundingBox()).toEqual(before);
 });
 
-test("keeps the email link usable when clipboard access is denied", async ({ page }) => {
+test("keeps the email link usable when clipboard access is denied", async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", {
       value: { writeText: () => Promise.reject(new DOMException("Denied", "NotAllowedError")) },
@@ -84,7 +132,9 @@ test("keeps the email link usable when clipboard access is denied", async ({ pag
   });
   await page.goto("/");
   await page.getByRole("button", { name: /скопировать/i }).click();
-  await expect(page.getByRole("status")).toContainText(/не удалось|вручную/i);
+  const status = page.getByRole("status");
+  await expect(status).toContainText(/не удалось|вручную/i);
+  await expectUnobstructedFeedback(status);
   await expect(page.getByRole("link", { name: /inbox@ktkv\.me/i })).toHaveAttribute(
     "href",
     "mailto:inbox@ktkv.me"

@@ -22,6 +22,7 @@ test("opens direct links to each dashboard section on mobile", async ({ page }) 
 
 test("keyboard users can skip to the content and reach the contact and project links", async ({
   page,
+  isMobile,
 }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
@@ -31,7 +32,8 @@ test("keyboard users can skip to the content and reach the contact and project l
   await expect(page.getByRole("main")).toBeFocused();
 
   const expectedOrder = [
-    page.getByRole("link", { name: /Написать в LinkedIn/i }),
+    page.getByRole("link", { name: /Профиль в LinkedIn/i }),
+    ...(isMobile ? [page.getByRole("link", { name: "Проекты", exact: true })] : []),
     page.getByRole("link", { name: /inbox@ktkv\.me/i }),
     page.getByRole("button", { name: /скопировать/i }),
     page.getByRole("link", { name: /Все проекты на GitHub/i }),

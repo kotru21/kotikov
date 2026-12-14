@@ -15,14 +15,20 @@ export const personData = {
   employer,
   roleLine: `${jobTitle} в ${employer}`,
   description:
-    "Расследую инциденты и пишу инструменты для анализа журналов Windows и проверки безопасности кода.",
+    "Расследую инциденты и пишу инструменты для анализа журналов Windows и проверки кода.",
   location: "Беларусь",
-  education: "Информационная безопасность, выпуск 2028",
+  education: "Информационная безопасность, выпуск\u00a02028",
   university: "БГУИР",
-  ctfCertificates: [
-    { name: "CubeCTF 2026", issued: "октябрь 2026" },
-    { name: "KubCTF Autumn 2026", issued: "октябрь 2026" },
-    { name: "Kaspersky CTF 2026", issued: "август 2026" },
+  ctfTeam: "BESchildren",
+  ctfResults: [
+    {
+      name: "Кубок CTF России 2026",
+      place: "Топ-10",
+      detail: "отбора · смешанный зачёт",
+    },
+    { name: "KubCTF Autumn 2026", place: "2-е", detail: "в студенческой лиге" },
+    { name: "CubeCTF 2026", place: "14-е", detail: "из 73 команд" },
+    { name: "Kaspersky CTF 2026", place: "21-е", detail: "из 247 в России и СНГ" },
   ],
   experience: [
     {

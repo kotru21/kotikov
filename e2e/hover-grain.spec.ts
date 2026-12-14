@@ -42,7 +42,7 @@ test("project links and contact controls keep their interactions while showing g
   await context.grantPermissions(["clipboard-write"]);
   await page.goto("/");
   const active = page.locator("[data-grain-active]");
-  const primary = page.getByRole("link", { name: /Написать в LinkedIn/i });
+  const primary = page.getByRole("link", { name: /Профиль в LinkedIn/i });
   const copy = page.getByRole("button", { name: /скопировать/i });
   const project = page.getByRole("link", { name: /evtxview/i });
   await expect(copy).toBeVisible();

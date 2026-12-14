@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, MapPinIcon } from "@heroicons/react/24/outline";
+import { ArrowDownIcon, ArrowUpRightIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
 import { FaLinkedin } from "react-icons/fa";
 
@@ -29,12 +29,15 @@ export function Dashboard(): React.JSX.Element {
             {personData.givenName} <span>{personData.familyName}</span>
           </h1>
           <p className={styles.bio} id="skills">
-            {personData.description}
+            <strong>{personData.jobTitle}.</strong> {personData.description}
           </p>
           <div className={styles.contacts} id="contacts">
             <a className={styles.primaryContact} data-grain="" href={social.linkedin.url}>
               <FaLinkedin aria-hidden="true" />
-              Написать в LinkedIn
+              Профиль в LinkedIn
+            </a>
+            <a className={styles.projectsLink} href="#projects">
+              Проекты <ArrowDownIcon aria-hidden="true" />
             </a>
             <div className={styles.email}>
               <a className={styles.mailLink} href={social.email.mailto}>
@@ -74,7 +77,7 @@ export function Dashboard(): React.JSX.Element {
         </section>
 
         <div className={styles.sidebar}>
-          <section id="projects" aria-labelledby="projects-heading">
+          <section id="projects" aria-labelledby="projects-heading" tabIndex={-1}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionHeading} id="projects-heading">
                 Проекты
@@ -98,18 +101,23 @@ export function Dashboard(): React.JSX.Element {
 
           <section id="ctf" aria-labelledby="ctf-heading">
             <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionHeading} id="ctf-heading">
-                CTF
-              </h2>
+              <div className={styles.ctfHeading}>
+                <h2 className={styles.sectionHeading} id="ctf-heading">
+                  CTF
+                </h2>
+                <span>{personData.ctfTeam}</span>
+              </div>
               <a className={styles.sectionLink} href={social.linkedin.certifications}>
                 Сертификаты в LinkedIn <ArrowUpRightIcon aria-hidden="true" />
               </a>
             </div>
             <ul className={styles.ctfList}>
-              {personData.ctfCertificates.map((certificate) => (
-                <li key={certificate.name}>
-                  <span>{certificate.name}</span>
-                  <span className={styles.issued}>{certificate.issued}</span>
+              {personData.ctfResults.map((ctf) => (
+                <li key={ctf.name}>
+                  <span>{ctf.name}</span>
+                  <span className={styles.ctfResult}>
+                    <strong>{ctf.place}</strong> {ctf.detail}
+                  </span>
                 </li>
               ))}
             </ul>
